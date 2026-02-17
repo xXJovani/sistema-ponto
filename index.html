@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Ponto Corporativo</title>
+
+<style>
+:root{
+  --primary:#1e3a8a;
+  --primary-dark:#162d6b;
+  --bg:#eef2f7;
+  --card:#ffffff;
+  --text:#1f2937;
+}
+
+body.dark{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --text:#f1f5f9;
+}
+
+body{
+  margin:0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:0.3s;
+}
+
+header{
+  background:linear-gradient(90deg,var(--primary),var(--primary-dark));
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+header img{
+  height:50px;
+  width:auto;
+  object-fit:contain;
+}
+
+.header-actions{
+  display:flex;
+  gap:15px;
+  align-items:center;
+}
+
+.toggle{
+  cursor:pointer;
+  background:#fff;
+  color:#000;
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:14px;
+}
+
+header button{
+  width:auto;
+  padding:8px 18px;
+  border-radius:20px;
+  font-weight:600;
+}
+
+.container{
+  max-width:1100px;
+  margin:40px auto;
+  padding:20px;
+}
+
+.card{
+  background:var(--card);
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  margin-bottom:25px;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-3px);
+}
+
+input, select{
+  padding:12px;
+  margin:6px 0;
+  width:100%;
+  border-radius:8px;
+  border:1px solid #d1d5db;
+}
+
+button{
+  padding:12px;
+  margin-top:10px;
+  width:100%;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  background:var(--primary);
+  color:white;
+  transition:0.3s;
+}
+
+button:hover{
+  background:var(--primary-dark);
+}
+
+.table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+.table th{
+  background:#f1f5f9;
+  padding:12px;
+  text-align:left;
+}
+
+.table td{
+  padding:12px;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.table tr:hover{
+  background:#f9fafb;
+}
+
+#relogio{
+  font-size:18px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+/* ============================= */
+/* 📱 RESPONSIVO PARA CELULAR */
+/* ============================= */
+
+@media (max-width: 768px){
+
+  header{
+    flex-direction: column;
+    align-items: center;
+    padding:15px;
+    text-align:center;
+    gap:10px;
+  }
+
+  header img{
+    height:40px;
+  }
+
+  .header-actions{
+    flex-direction:column;
+    width:100%;
+    gap:8px;
+  }
+
+  .container{
+    margin:20px 10px;
+    padding:0;
+  }
+
+  .card{
+    padding:18px;
+    border-radius:12px;
+  }
+
+  h2,h3{
+    font-size:18px;
+    text-align:center;
+  }
+
+  input, select{
+    font-size:16px;
+  }
+
+  button{
+    font-size:16px;
+    padding:14px;
+  }
+
+  /* 📊 tabela scroll horizontal */
+  .table{
+    display:block;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+
+  .table th, .table td{
+    font-size:12px;
+    padding:8px;
+  }
+
+  #relogio{
+    font-size:16px;
+    text-align:center;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="https://shippingmatters.ca/wp-content/uploads/2021/10/DP_World_2021_logo.svg.png">
+  <div class="header-actions">
+    <span class="toggle" onclick="toggleDark()">🌙</span>
+    <button onclick="logout()">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+
+<div id="loginCard" class="card">
+  <h2>Login</h2>
+  <input type="text" id="usuario" placeholder="Usuário">
+  <input type="password" id="senha" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+</div>
+
+<div id="sistema" style="display:none;">
+
+  <div class="card">
+    <h3>Registrar Ponto</h3>
+    <div id="relogio"></div>
+
+    <select id="tipoRegistro">
+      <option value="Entrada">Entrada</option>
+      <option value="Saída para Almoço/Janta">Saída para Almoço/Janta</option>
+      <option value="Retorno">Retorno</option>
+      <option value="Saída Final">Saída Final</option>
+    </select>
+
+    <button onclick="registrarPonto()">Registrar Agora</button>
+  </div>
+
+  <div id="adminPanel" style="display:none;">
+
+    <div class="card">
+      <h3>Criar Usuário</h3>
+      <input type="text" id="novoUsuario" placeholder="Usuário">
+      <input type="password" id="novaSenha" placeholder="Senha">
+      <select id="tipoUsuario">
+        <option value="funcionario">Funcionário</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button onclick="criarUsuario()">Criar</button>
+    </div>
+
+    <div class="card">
+      <h3>Usuários</h3>
+      <table class="table" id="tabelaUsuarios"></table>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h3>Registros</h3>
+    <table class="table" id="tabelaPontos"></table>
+  </div>
+
+</div>
+</div>
+
+<script>
+
+// GARANTE ADMIN
+function verificarAdminPadrao(){
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+  if(!usuarios.some(u => u.usuario === "admin")){
+    usuarios.push({usuario:"admin", senha:"admin123", tipo:"admin"});
+    localStorage.setItem("usuarios", JSON.stringify(usuarios));
+  }
+}
+verificarAdminPadrao();
+
+// AUTO LOGIN SE JÁ ESTIVER LOGADO
+window.onload = function(){
+  let user = JSON.parse(localStorage.getItem("usuarioLogado"));
+  if(user){
+    iniciarSistema();
+  }
+}
+
+function login(){
+  let usuarioDigitado = document.getElementById("usuario").value;
+  let senhaDigitada = document.getElementById("senha").value;
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+  let user = usuarios.find(u => u.usuario === usuarioDigitado && u.senha === senhaDigitada);
+
+  if(user){
+    localStorage.setItem("usuarioLogado", JSON.stringify(user));
+    iniciarSistema();
+  } else {
+    alert("Usuário ou senha inválidos");
+  }
+}
+
+function iniciarSistema(){
+  document.getElementById("loginCard").style.display="none";
+  document.getElementById("sistema").style.display="block";
+
+  let user = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+  if(user && user.tipo === "admin"){
+    document.getElementById("adminPanel").style.display="block";
+    carregarUsuarios();
+  }
+
+  carregarPontos();
+}
+
+function logout(){
+  localStorage.removeItem("usuarioLogado");
+  location.reload();
+}
+
+function registrarPonto(){
+  let user = JSON.parse(localStorage.getItem("usuarioLogado"));
+  if(!user) return;
+
+  let pontos = JSON.parse(localStorage.getItem("pontos")) || [];
+  let tipo = document.getElementById("tipoRegistro").value;
+  let hoje = new Date().toLocaleDateString();
+
+  // Filtra registros do usuário no dia atual
+  let registrosHoje = pontos.filter(p => 
+    p.usuario === user.usuario && 
+    p.data === hoje
+  );
+
+  // Verifica se já bateu esse tipo hoje
+  let jaRegistrado = registrosHoje.some(p => p.tipo === tipo);
+
+  if(jaRegistrado){
+    alert("Você já registrou esse tipo de ponto hoje!");
+    return;
+  }
+
+  // Limita no máximo 4 registros por dia
+  if(registrosHoje.length >= 4){
+    alert("Limite diário de 4 registros atingido!");
+    return;
+  }
+
+  // Ordem correta (opcional mas recomendado)
+  const ordemCorreta = [
+    "Entrada",
+    "Saída para Almoço/Janta",
+    "Retorno",
+    "Saída Final"
+  ];
+
+  let proximoEsperado = ordemCorreta[registrosHoje.length];
+
+  if(tipo !== proximoEsperado){
+    alert("Você deve registrar: " + proximoEsperado);
+    return;
+  }
+
+  pontos.push({
+    usuario:user.usuario,
+    tipo:tipo,
+    data:hoje,
+    hora:new Date().toLocaleTimeString()
+  });
+
+  localStorage.setItem("pontos", JSON.stringify(pontos));
+  carregarPontos();
+}
+
+function carregarPontos(){
+  let pontos = JSON.parse(localStorage.getItem("pontos")) || [];
+  let tabela = document.getElementById("tabelaPontos");
+  tabela.innerHTML="<tr><th>Usuário</th><th>Tipo</th><th>Data</th><th>Hora</th><th>Ação</th></tr>";
+  let user = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+  pontos.forEach((p,index)=>{
+    let botaoExcluir = "";
+    if(user && user.tipo==="admin"){
+      botaoExcluir = `<button onclick="deletarPonto(${index})">Excluir</button>`;
+    }
+
+    tabela.innerHTML += `
+      <tr>
+        <td>${p.usuario}</td>
+        <td>${p.tipo}</td>
+        <td>${p.data}</td>
+        <td>${p.hora}</td>
+        <td>${botaoExcluir}</td>
+      </tr>`;
+  });
+}
+
+function deletarPonto(index){
+  let pontos = JSON.parse(localStorage.getItem("pontos"));
+  pontos.splice(index,1);
+  localStorage.setItem("pontos", JSON.stringify(pontos));
+  carregarPontos();
+}
+
+function criarUsuario(){
+  let usuario = document.getElementById("novoUsuario").value;
+  let senha = document.getElementById("novaSenha").value;
+  let tipo = document.getElementById("tipoUsuario").value;
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+  if(usuarios.some(u=>u.usuario===usuario)){
+    alert("Usuário já existe");
+    return;
+  }
+
+  usuarios.push({usuario, senha, tipo});
+  localStorage.setItem("usuarios", JSON.stringify(usuarios));
+  carregarUsuarios();
+}
+
+function carregarUsuarios(){
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+  let tabela = document.getElementById("tabelaUsuarios");
+  tabela.innerHTML="<tr><th>Usuário</th><th>Tipo</th><th>Ação</th></tr>";
+
+  usuarios.forEach((u,index)=>{
+    let acao="Protegido";
+    if(u.usuario!=="admin"){
+      acao=`<button onclick="deletarUsuario(${index})">Excluir</button>`;
+    }
+
+    tabela.innerHTML += `
+      <tr>
+        <td>${u.usuario}</td>
+        <td>${u.tipo}</td>
+        <td>${acao}</td>
+      </tr>`;
+  });
+}
+
+function deletarUsuario(index){
+  let usuarios = JSON.parse(localStorage.getItem("usuarios"));
+  usuarios.splice(index,1);
+  localStorage.setItem("usuarios", JSON.stringify(usuarios));
+  carregarUsuarios();
+}
+
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+
+function atualizarRelogio(){
+  const agora = new Date();
+  document.getElementById("relogio").innerText =
+    agora.toLocaleDateString() + " - " + agora.toLocaleTimeString();
+}
+
+setInterval(atualizarRelogio,1000);
+atualizarRelogio();
+
+</script>
+
+</body>
+</html>
